@@ -100,7 +100,7 @@ function updateStartButton() {
   startGameButton.hidden = !isHost;
   startGameButton.disabled = currentRoom.playerCount < 2;
 
-  if (isHost && currentRoom.playerCount < 2) {
+  if (isHost || currentRoom.playerCount < 2) {
     startGameButton.textContent = "Waiting for another player...";
   } else {
     startGameButton.textContent = "Start Game";
