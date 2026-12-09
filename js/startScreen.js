@@ -114,7 +114,7 @@ joinRoomButton.addEventListener("click", async () => {
             }
         );
 
-        status.textContent = "Successfully joined room!";
+        window.location.href = "waiting_Room.html?room=" + roomCode;
 
         console.log("Joined room:", roomCode);
 
