@@ -28,4 +28,6 @@ export const db = getFirestore(app);
 
 export const auth = getAuth(app);
 
-export const userReady = signInAnonymously(auth);
+export const userReady = signInAnonymously(auth).then((result) => {
+  return result.user;
+});
