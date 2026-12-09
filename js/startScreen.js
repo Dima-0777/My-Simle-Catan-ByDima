@@ -29,7 +29,19 @@ async function createRoom() {
   try {
     statusText.textContent = "Creating room...";
 
-    const user = await userReady;
+    // Wait until anonymous authentication finishes.
+    await userReady;
+
+    // Get the authenticated Firebase user.
+    const user = auth.currentUser;
+
+    // Stop if authentication hasn't worked.
+    if (!user || !user.uid) {
+      throw new Error("No authenticated user ID found.");
+    }
+
+    console.log("Authenticated user ID:", user.uid);
+
     const roomRef = doc(collection(db, "rooms"));
 
     await setDoc(roomRef, {
@@ -52,11 +64,9 @@ async function createRoom() {
 
   } catch (error) {
     console.error("Room creation failed:", error);
-    statusText.textContent =
-      "Could not create room: " + error.message;
+    statusText.textContent = "Could not create room: " + error.message;
   }
 }
-
 async function joinRoom() {
   const playerName = playerNameInput.value.trim();
   const roomCode = roomCodeInput.value.trim();
