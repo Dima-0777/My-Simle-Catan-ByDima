@@ -29,11 +29,14 @@ async function createRoom() {
   try {
     statusText.textContent = "Creating room...";
 
-    // Wait until anonymous authentication finishes.
-    await userReady;
+    const user = await userReady;
 
-    // Get the authenticated Firebase user.
-    const user = auth.currentUser;
+    console.log("USER:", user);
+    console.log("USER UID:", user?.uid);
+    
+    if (!user?.uid) {
+      throw new Error("Firebase authentication did not return a valid user.");
+    }
 
     // Stop if authentication hasn't worked.
     if (!user || !user.uid) {
