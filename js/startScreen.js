@@ -51,8 +51,9 @@ async function createRoom() {
       `waiting_Room.html?room=${roomRef.id}`;
 
   } catch (error) {
-    console.error(error);
-    statusText.textContent = "Could not create room. Please try again.";
+    console.error("Room creation failed:", error);
+    statusText.textContent =
+      "Could not create room: " + error.message;
   }
 }
 
