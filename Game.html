@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catan - Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h1>The game has started!</h1>
+
+  <p id="gameRoom"></p>
+  <p id="gameStatus">Loading game...</p>
+
+  <script type="module">
+    import { db } from "./firebase.js";
+
+    import {
+      doc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+    const roomCode = new URLSearchParams(window.location.search).get("room");
+
+    document.getElementById("gameRoom").textContent =
+      `Room: ${roomCode || "Unknown"}`;
+
+    if (roomCode) {
+      const roomRef = doc(db, "rooms", roomCode);
+
+      onSnapshot(roomRef, (snapshot) => {
+        if (!snapshot.exists()) {
+          document.getElementById("gameStatus").textContent =
+            "Room not found.";
+          return;
+        }
+
+        const room = snapshot.data();
+
+        document.getElementById("gameStatus").textContent =
+          room.status === "playing"
+            ? "Waiting for the game board to be built..."
+            : "This game is not currently running.";
+      });
+    }
+  </script>
+
+</body>
+</html>
