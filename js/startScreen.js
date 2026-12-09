@@ -2,131 +2,113 @@
 import { db, auth, userReady } from "../firebase.js";
 
 import {
-    collection,
-    doc,
-    setDoc,
-    serverTimestamp
+  collection,
+  doc,
+  setDoc,
+  serverTimestamp,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-// Get HTML elements
-const createRoomButton = document.getElementById("createRoom");
-const joinRoomButton = document.getElementById("joinRoom");
 const playerNameInput = document.getElementById("playerName");
 const roomCodeInput = document.getElementById("roomCode");
-const status = document.getElementById("status");
+const createRoomButton = document.getElementById("createRoom");
+const joinRoomButton = document.getElementById("joinRoom");
+const statusText = document.getElementById("status");
 
+createRoomButton.addEventListener("click", createRoom);
+joinRoomButton.addEventListener("click", joinRoom);
 
-// Get and validate the player's name
-function getPlayerName() {
+async function createRoom() {
+  const playerName = playerNameInput.value.trim();
 
-    const name = playerNameInput.value.trim();
+  if (!playerName) {
+    statusText.textContent = "Please enter your name.";
+    return;
+  }
 
-    if (!name) {
-        alert("Please enter your player name!");
-        return null;
-    }
+  try {
+    statusText.textContent = "Creating room...";
 
-    return name;
+    const user = await userReady;
+    const roomRef = doc(collection(db, "rooms"));
+
+    await setDoc(roomRef, {
+      hostUid: user.uid,
+      status: "waiting",
+      maxPlayers: 4,
+      playerCount: 1,
+      createdAt: serverTimestamp()
+    });
+
+    const playerRef = doc(db, "rooms", roomRef.id, "players", user.uid);
+
+    await setDoc(playerRef, {
+      displayName: playerName,
+      joinedAt: serverTimestamp()
+    });
+
+    window.location.href =
+      `waiting_Room.html?room=${roomRef.id}`;
+
+  } catch (error) {
+    console.error(error);
+    statusText.textContent = "Could not create room. Please try again.";
+  }
 }
 
+async function joinRoom() {
+  const playerName = playerNameInput.value.trim();
+  const roomCode = roomCodeInput.value.trim();
 
-// CREATE ROOM
-createRoomButton.addEventListener("click", async () => {
+  if (!playerName || !roomCode) {
+    statusText.textContent = "Enter your name and room code.";
+    return;
+  }
 
-    const playerName = getPlayerName();
+  try {
+    statusText.textContent = "Joining room...";
 
-    if (!playerName) return;
+    const user = await userReady;
+    const roomRef = doc(db, "rooms", roomCode);
+    const playerRef = doc(db, "rooms", roomCode, "players", user.uid);
 
-    try {
+    await runTransaction(db, async (transaction) => {
+      const roomSnapshot = await transaction.get(roomRef);
+      const playerSnapshot = await transaction.get(playerRef);
 
-        createRoomButton.disabled = true;
-        status.textContent = "Creating room...";
+      if (!roomSnapshot.exists()) {
+        throw new Error("Room not found.");
+      }
 
-        const result = await userReady;
-        const player = result.user;
+      const room = roomSnapshot.data();
 
-        // Generate room ID
-        const roomRef = doc(collection(db, "rooms"));
+      if (room.status !== "waiting") {
+        throw new Error("This game has already started.");
+      }
 
-        // Create room
-        await setDoc(roomRef, {
-            hostUid: player.uid,
-            status: "waiting",
-            maxPlayers: 4,
-            createdAt: serverTimestamp()
-        });
+      if (playerSnapshot.exists()) {
+        throw new Error("You have already joined this room.");
+      }
 
-        // Register host as a player
-        await setDoc(
-            doc(db, "rooms", roomRef.id, "players", player.uid),
-            {
-                displayName: playerName,
-                joinedAt: serverTimestamp()
-            }
-        );
+      if (room.playerCount >= room.maxPlayers) {
+        throw new Error("This room is full.");
+      }
 
-        window.location.href = "waiting_Room.html?room=" + roomRef.id;
+      transaction.update(roomRef, {
+        playerCount: room.playerCount + 1
+      });
 
-        console.log("Room created:", roomRef.id);
+      transaction.set(playerRef, {
+        displayName: playerName,
+        joinedAt: serverTimestamp()
+      });
+    });
 
-    } catch (error) {
+    window.location.href =
+      `waiting_Room.html?room=${roomCode}`;
 
-        console.error(error);
-        status.textContent = "Could not create room: " + error.message;
-
-    } finally {
-
-        createRoomButton.disabled = false;
-
-    }
-
-});
-
-
-// JOIN ROOM
-joinRoomButton.addEventListener("click", async () => {
-
-    const playerName = getPlayerName();
-
-    if (!playerName) return;
-
-    const roomCode = roomCodeInput.value.trim();
-
-    if (!roomCode) {
-        alert("Please enter a room code!");
-        return;
-    }
-
-    try {
-
-        joinRoomButton.disabled = true;
-        status.textContent = "Joining room...";
-
-        const result = await userReady;
-        const player = result.user;
-
-        // Register player in the selected room
-        await setDoc(
-            doc(db, "rooms", roomCode, "players", player.uid),
-            {
-                displayName: playerName,
-                joinedAt: serverTimestamp()
-            }
-        );
-
-        window.location.href = "waiting_Room.html?room=" + roomCode;
-
-        console.log("Joined room:", roomCode);
-
-    } catch (error) {
-
-        console.error(error);
-        status.textContent = "Could not join room: " + error.message;
-
-    } finally {
-
-        joinRoomButton.disabled = false;
-
-    }
-
-});
+  } catch (error) {
+    console.error(error);
+    statusText.textContent = error.message || "Could not join room.";
+  }
+}
