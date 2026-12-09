@@ -1,0 +1,17 @@
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyCwBJtA5LWDJy91pdEpp7pIhgyIzgvF6iM",
+  authDomain: "catan-multiplayer-ed804.firebaseapp.com",
+  projectId: "catan-multiplayer-ed804",
+  storageBucket: "catan-multiplayer-ed804.firebasestorage.app",
+  messagingSenderId: "1048522446666",
+  appId: "1:1048522446666:web:11b0d10af5eaba98fd53b3"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
