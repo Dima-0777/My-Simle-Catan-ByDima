@@ -8,7 +8,7 @@
 
     <title>Catan Multiplayer</title>
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
@@ -19,12 +19,27 @@
 
         <p>Play with your friends!</p>
 
+        <!-- Player identity -->
+        <h3>Choose your player name</h3>
+
+        <input
+            type="text"
+            id="playerName"
+            placeholder="Enter your name"
+            maxlength="20"
+            required
+        >
+
+        <hr>
+
+        <!-- Create room -->
         <button id="createRoom">
             Create Room
         </button>
 
         <hr>
 
+        <!-- Join room -->
         <h3>Join an existing room</h3>
 
         <input
@@ -37,7 +52,10 @@
             Join Room
         </button>
 
+        <p id="status"></p>
+
     </div>
+
     <script type="module" src="js/startScreen.js"></script>
 
 </body>
