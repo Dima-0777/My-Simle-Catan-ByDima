@@ -1,0 +1,54 @@
+
+/* General page styling */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #263b32;
+    color: white;
+    text-align: center;
+    padding: 60px 20px;
+    margin: 0;
+}
+
+/* Main container */
+
+.container {
+    max-width: 400px;
+    margin: auto;
+    background: #385747;
+    padding: 30px;
+    border-radius: 12px;
+}
+
+/* Buttons and input fields */
+
+button,
+input {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+button {
+    background: #e2ad50;
+    color: #263b32;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+button:hover {
+    background: #f0c36e;
+}
+
+input {
+    text-align: center;
+}
