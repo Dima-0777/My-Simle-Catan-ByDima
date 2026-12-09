@@ -65,7 +65,7 @@ createRoomButton.addEventListener("click", async () => {
             }
         );
 
-        status.textContent = "Room created! Code: " + roomRef.id;
+        window.location.href = "waiting_Room.html?room=" + roomRef.id;
 
         console.log("Room created:", roomRef.id);
 
